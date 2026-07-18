@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タイプ相性けいさん機|Pokémon Champions</title>
+<meta name="description" content="相手のタイプをタップするだけで弱点がすぐわかる、初心者向けタイプ相性計算ツール。複合タイプ対応。">
+<meta property="og:title" content="タイプ相性けいさん機|Pokémon Champions">
+<meta property="og:description" content="相手のタイプをタップするだけで弱点がすぐわかる!初心者向け・複合タイプ対応の相性計算ツール">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://realu1332.github.io/pokemon-tools/type-calculator.html">
+<meta property="og:image" content="https://realu1332.github.io/pokemon-tools/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="タイプ相性けいさん機|Pokémon Champions">
+<meta name="twitter:description" content="相手のタイプをタップするだけで弱点がすぐわかる!初心者向け・複合タイプ対応">
+<meta name="twitter:image" content="https://realu1332.github.io/pokemon-tools/ogp.png">
+<style>
+  :root{
+    --gold1:#f8d76a; --gold3:#fff6d6;
+    --panel:#4c52b4; --panel-dk:#3a3f95; --panel-edge:#666dd0;
+    --ink:#ffffff; --ink-dim:#c9cdff;
+    --x4:#e63946; --x2:#f4772e; --x1:#9aa0ad; --h:#3fa956; --q:#1f7a3d; --im:#5a5f6e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:linear-gradient(170deg, var(--gold1), var(--gold3) 70%);
+    background-attachment:fixed;
+    color:var(--ink);
+    padding:16px 14px 60px;
+    max-width:640px;margin:0 auto;
+  }
+  header{margin-bottom:16px}
+  .slot{
+    display:inline-block;background:var(--panel);border-radius:999px;
+    padding:6px 18px;font-weight:800;font-size:13px;letter-spacing:.12em;
+    box-shadow:0 3px 0 var(--panel-dk);
+  }
+  h1{
+    color:#3a2f00;font-size:23px;font-weight:900;margin-top:10px;line-height:1.3;
+  }
+  h1 small{display:block;font-size:12px;font-weight:700;color:#7a6614;letter-spacing:.06em;margin-top:3px}
+
+  .modes{display:flex;gap:8px;margin-bottom:14px}
+  .mbtn{
+    flex:1;border:none;border-radius:999px;padding:12px 0;
+    font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;
+    background:rgba(255,255,255,.6);color:#7a6614;
+  }
+  .mbtn.on{background:var(--panel);color:#fff;box-shadow:0 3px 0 var(--panel-dk)}
+  .mbtn:focus-visible{outline:3px solid #3a2f00;outline-offset:1px}
+
+  .panel{
+    background:var(--panel);border-radius:20px;padding:16px 14px 14px;
+    box-shadow:0 4px 0 var(--panel-dk), 0 10px 24px rgba(80,60,0,.15);
+    border:2px solid var(--panel-edge);
+  }
+  .panel h2{font-size:15px;font-weight:800;margin-bottom:3px}
+  .panel p.hint{font-size:12px;color:var(--ink-dim);margin-bottom:12px}
+
+  .typegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tbtn{
+    border:none;border-radius:10px;padding:12px 4px;font-size:14px;font-weight:800;
+    font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .08s ease;
+  }
+  .ticon{width:16px;height:16px;flex:none}
+  .chip .ticon{width:14px;height:14px}
+  .tbtn:active{transform:scale(.96)}
+  .tbtn.sel{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,255,255,.22)}
+  .tbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .clearbtn{
+    margin-top:10px;width:100%;border:none;border-radius:10px;padding:11px 0;
+    font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+    background:rgba(0,0,0,.22);color:var(--ink-dim);
+  }
+
+  #result{margin-top:16px;display:none}
+  #result.show{display:block}
+  .sel-line{font-size:13.5px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;border-radius:7px;padding:6px 12px;
+    font-size:13px;font-weight:800;
+  }
+  .grp{
+    background:rgba(255,255,255,.07);border-radius:12px;
+    padding:10px;margin-bottom:8px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .grp .gl{
+    flex:0 0 64px;text-align:center;border-radius:10px;
+    font-size:15px;font-weight:900;padding:9px 0;color:#fff;
+    letter-spacing:.02em;
+    text-shadow:0 1px 2px rgba(0,0,0,.3);
+    align-self:stretch;display:flex;align-items:center;justify-content:center;
+  }
+  .g4{background:var(--x4)} .g2{background:var(--x2)} .g1{background:var(--x1)}
+  .gh{background:var(--h)} .gq{background:var(--q)} .g0{background:var(--im)}
+  .grp .vals{display:flex;flex-wrap:wrap;gap:6px;padding-top:1px}
+  .empty-note{font-size:12px;color:var(--ink-dim)}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="slot">全タイプ対応</span>
+  <h1>タイプ相性けいさん機<small>複合タイプもぜんぶ計算 — Champions用</small></h1>
+</header>
+
+<div class="modes">
+  <button class="mbtn on" id="modeDef">相手の弱点</button>
+  <button class="mbtn" id="modeAtk">技の刺さり先</button>
+</div>
+
+<section class="panel">
+  <h2 id="ptitle">相手のタイプをタップ(2つまで)</h2>
+  <p class="hint" id="phint">例: ガブリアス → ドラゴン+じめん</p>
+  <div class="typegrid" id="typegrid"></div>
+  <button class="clearbtn" id="clearbtn">えらび直す</button>
+  <div id="result" aria-live="polite">
+    <div class="sel-line" id="selLine"></div>
+    <div id="groups"></div>
+  </div>
+</section>
+
+<script>
+const TYPES = {
+  "ノーマル":"#A8A77A","ほのお":"#EE8130","みず":"#6390F0","でんき":"#F7D02C",
+  "くさ":"#7AC74C","こおり":"#96D9D6","かくとう":"#C22E28","どく":"#A33EA1",
+  "じめん":"#E2BF65","ひこう":"#A98FF3","エスパー":"#F95587","むし":"#A6B91A",
+  "いわ":"#B6A136","ゴースト":"#735797","ドラゴン":"#6F35FC","あく":"#705746",
+  "はがね":"#B7B7CE","フェアリー":"#D685AD"
+};
+// オリジナル描き起こしの汎用シンボル(公式アイコンではありません)
+const ICONS = {
+  "ノーマル":'<circle cx="12" cy="12" r="7"/>',
+  "ほのお":'<path d="M12 2c1 4-3 5-3 9a5 5 0 0 0 10 0c0-2-1-3-2-4 0 2-1 3-2 3 1-3-1-6-3-8z"/>',
+  "みず":'<path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/>',
+  "でんき":'<path d="M13 2 5 14h5l-2 8 8-12h-5l2-8z"/>',
+  "くさ":'<path d="M20 4C10 4 5 9 5 15a5 5 0 0 0 5 5c6 0 10-6 10-16z"/>',
+  "こおり":'<g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>',
+  "かくとう":'<path d="M12 2l2 6 6-2-4 5 5 4-6 1 1 6-4-4-4 4 1-6-6-1 5-4-4-5 6 2z"/>',
+  "どく":'<g><circle cx="9" cy="10" r="4"/><circle cx="15.5" cy="13" r="3"/><circle cx="11" cy="17" r="2"/></g>',
+  "じめん":'<path d="M3 19l6-9 4 6 3-4 5 7H3z"/>',
+  "ひこう":'<path d="M21 5c-8-2-14 2-17 9 5-2 7 0 11-2-2 2-5 5-9 6 7 2 13-4 15-13z"/>',
+  "エスパー":'<g><path d="M2.5 12C5 7.5 8.5 5.5 12 5.5s7 2 9.5 6.5C19 16.5 15.5 18.5 12 18.5s-7-2-9.5-6.5z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></g>',
+  "むし":'<g><circle cx="12" cy="14" r="6"/><circle cx="12" cy="6.5" r="3"/><path d="M9 4 7 2M15 4l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></g>',
+  "いわ":'<path d="M7 4h7l6 6-4 10H7L3 12z"/>',
+  "ゴースト":'<path d="M12 3a7 7 0 0 0-7 7v10l2.3-2 2.4 2 2.3-2 2.3 2 2.4-2 2.3 2V10a7 7 0 0 0-7-7z"/>',
+  "ドラゴン":'<g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M6 4c3 4 3 12-1 16M12 3c3 5 3 13-1 17M18 4c3 4 2 12-2 16"/></g>',
+  "あく":'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>',
+  "はがね":'<path fill-rule="evenodd" d="M12 2l8.5 5v10L12 22l-8.5-5V7zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',
+  "フェアリー":'<path d="M12 2c.8 5 2.2 6.4 8 8-5.8 1.6-7.2 3-8 8-.8-5-2.2-6.4-8-8 5.8-1.6 7.2-3 8-8z"/>'
+};
+const icon = (t, cls)=>`<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[t]}</svg>`;
+const CHART = {
+  "ノーマル":{"いわ":.5,"ゴースト":0,"はがね":.5},
+  "ほのお":{"ほのお":.5,"みず":.5,"くさ":2,"こおり":2,"むし":2,"いわ":.5,"ドラゴン":.5,"はがね":2},
+  "みず":{"ほのお":2,"みず":.5,"くさ":.5,"じめん":2,"いわ":2,"ドラゴン":.5},
+  "でんき":{"みず":2,"でんき":.5,"くさ":.5,"じめん":0,"ひこう":2,"ドラゴン":.5},
+  "くさ":{"ほのお":.5,"みず":2,"くさ":.5,"どく":.5,"じめん":2,"ひこう":.5,"むし":.5,"いわ":2,"ドラゴン":.5,"はがね":.5},
+  "こおり":{"ほのお":.5,"みず":.5,"くさ":2,"こおり":.5,"じめん":2,"ひこう":2,"ドラゴン":2,"はがね":.5},
+  "かくとう":{"ノーマル":2,"こおり":2,"どく":.5,"ひこう":.5,"エスパー":.5,"むし":.5,"いわ":2,"ゴースト":0,"あく":2,"はがね":2,"フェアリー":.5},
+  "どく":{"くさ":2,"どく":.5,"じめん":.5,"いわ":.5,"ゴースト":.5,"はがね":0,"フェアリー":2},
+  "じめん":{"ほのお":2,"でんき":2,"くさ":.5,"どく":2,"ひこう":0,"むし":.5,"いわ":2,"はがね":2},
+  "ひこう":{"でんき":.5,"くさ":2,"かくとう":2,"むし":2,"いわ":.5,"はがね":.5},
+  "エスパー":{"かくとう":2,"どく":2,"エスパー":.5,"あく":0,"はがね":.5},
+  "むし":{"ほのお":.5,"くさ":2,"かくとう":.5,"どく":.5,"ひこう":.5,"エスパー":2,"ゴースト":.5,"あく":2,"はがね":.5,"フェアリー":.5},
+  "いわ":{"ほのお":2,"こおり":2,"かくとう":.5,"じめん":.5,"ひこう":2,"むし":2,"はがね":.5},
+  "ゴースト":{"ノーマル":0,"エスパー":2,"ゴースト":2,"あく":.5},
+  "ドラゴン":{"ドラゴン":2,"はがね":.5,"フェアリー":0},
+  "あく":{"かくとう":.5,"エスパー":2,"ゴースト":2,"あく":.5,"フェアリー":.5},
+  "はがね":{"ほのお":.5,"みず":.5,"でんき":.5,"こおり":2,"いわ":2,"はがね":.5,"フェアリー":2},
+  "フェアリー":{"ほのお":.5,"かくとう":2,"どく":.5,"ドラゴン":2,"あく":2,"はがね":.5}
+};
+const ALL = Object.keys(TYPES);
+const eff = (atk, def) => (def in (CHART[atk]||{})) ? CHART[atk][def] : 1;
+const calcVs = (atk, defs) => defs.reduce((m,d)=>m*eff(atk,d), 1);
+
+// 明るい色には濃い文字、暗い色には白文字(コントラスト自動判定)
+function textColorFor(hex){
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  const lum = 0.299*r + 0.587*g + 0.114*b;
+  return lum > 150 ? "#33290a" : "#ffffff";
+}
+
+let mode = "def";
+let picked = [];
+
+const grid = document.getElementById("typegrid");
+const groupsEl = document.getElementById("groups");
+const selLine = document.getElementById("selLine");
+const result = document.getElementById("result");
+const ptitle = document.getElementById("ptitle");
+const phint = document.getElementById("phint");
+const btns = {};
+
+ALL.forEach(t=>{
+  const b = document.createElement("button");
+  b.className = "tbtn";
+  b.innerHTML = icon(t,"ticon") + `<span>${t}</span>`;
+  b.style.background = TYPES[t];
+  b.style.color = textColorFor(TYPES[t]);
+  b.addEventListener("click", ()=>tap(t));
+  grid.appendChild(b);
+  btns[t] = b;
+});
+
+function tap(t){
+  if(mode === "def"){
+    if(picked.includes(t)) picked = picked.filter(x=>x!==t);
+    else if(picked.length < 2) picked.push(t);
+    else picked = [picked[1], t];
+  }else{
+    picked = [t];
+  }
+  sync();
+}
+function sync(){
+  ALL.forEach(t=>btns[t].classList.toggle("sel", picked.includes(t)));
+  if(picked.length === 0){ result.classList.remove("show"); return; }
+  render();
+}
+document.getElementById("clearbtn").addEventListener("click", ()=>{ picked=[]; sync(); });
+
+const mDef = document.getElementById("modeDef");
+const mAtk = document.getElementById("modeAtk");
+function setMode(m){
+  mode = m; picked = [];
+  mDef.classList.toggle("on", m==="def");
+  mAtk.classList.toggle("on", m==="atk");
+  ptitle.textContent = m==="def" ? "相手のタイプをタップ(2つまで)" : "技のタイプをタップ";
+  phint.textContent  = m==="def" ? "例: ガブリアス → ドラゴン+じめん" : "そのタイプの技がどこに刺さるか表示";
+  sync();
+}
+mDef.addEventListener("click", ()=>setMode("def"));
+mAtk.addEventListener("click", ()=>setMode("atk"));
+
+const chip = t=>{
+  const c = TYPES[t];
+  return `<span class="chip" style="background:${c};color:${textColorFor(c)}">${icon(t,"ticon")}<span>${t}</span></span>`;
+};
+const ORDER = [4,2,1,.5,.25,0];
+const LABEL = {4:"4倍!",2:"2倍",1:"等倍",0.5:"半減",0.25:"1/4",0:"無効"};
+const CLS   = {4:"g4",2:"g2",1:"g1",0.5:"gh",0.25:"gq",0:"g0"};
+
+function render(){
+  const buckets = {}; ORDER.forEach(k=>buckets[k]=[]);
+
+  if(mode === "def"){
+    ALL.forEach(atk=>{
+      const m = calcVs(atk, picked);
+      if(m in buckets) buckets[m].push(atk);
+    });
+    selLine.innerHTML = `${picked.map(chip).join("")} <span>に技を当てると…</span>`;
+  }else{
+    const atk = picked[0];
+    ALL.forEach(def=>{
+      const m = eff(atk, def);
+      if(m in buckets) buckets[m].push(def);
+    });
+    selLine.innerHTML = `${chip(picked[0])} <span>技の刺さり方(単タイプ換算)</span>`;
+  }
+
+  groupsEl.innerHTML = "";
+  let shown = 0;
+  ORDER.forEach(k=>{
+    if(!buckets[k].length) return;
+    if(mode==="atk" && k===0.25) return;
+    if(mode==="def" && k===1) return; // 等倍は省いて重要情報だけに
+    shown++;
+    const g = document.createElement("div");
+    g.className = "grp";
+    g.innerHTML = `<span class="gl ${CLS[k]}">${LABEL[k]}</span>
+      <div class="vals">${buckets[k].map(chip).join("")}</div>`;
+    groupsEl.appendChild(g);
+  });
+  if(!shown) groupsEl.innerHTML = `<p class="empty-note">タイプを選んでね</p>`;
+  result.classList.add("show");
+}
+</script>
+</body>
+</html>
